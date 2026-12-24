@@ -22,7 +22,7 @@ Delivery is **at least once**. PostgreSQL grants one live lease per job, so vali
 
 ## Quick start
 
-Use Linux with Go 1.25.5 or newer, Docker Engine, Make, Bash, OpenSSL and curl. From a fresh checkout run
+Use Linux with Go 1.26 or newer, Docker Engine, Make, Bash, OpenSSL and curl. From a fresh checkout run
 
 ```sh
 docker pull postgres:16
