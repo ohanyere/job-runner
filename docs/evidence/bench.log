@@ -1,0 +1,9 @@
+go version go1.25.5 linux/amd64
+bash fixture.sh bench
+goos: linux
+goarch: amd64
+pkg: github.com/ohanyere/job-runner
+cpu: Intel(R) Core(TM) i5-6300U CPU @ 2.40GHz
+BenchmarkExecution-2   	    1000	 148229905 ns/op	         6.746 jobs/s	     83867 p50-ms	    151433 p95-ms
+PASS
+ok  	github.com/ohanyere/job-runner	158.809s

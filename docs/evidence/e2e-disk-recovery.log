@@ -1,0 +1,16 @@
+=== RUN   TestRestart
+    integration_test.go:358: Postgres stopped mid-handler and restarted, 250/250 succeeded
+--- PASS: TestRestart (265.53s)
+=== RUN   TestPaused
+    integration_test.go:431: expired and stale writes affected zero rows, generation 2 succeeded
+--- PASS: TestPaused (14.85s)
+=== RUN   TestHeartbeatDrain
+    integration_test.go:449: condition timed out
+--- FAIL: TestHeartbeatDrain (256.16s)
+=== RUN   TestTimeoutPanic
+--- PASS: TestTimeoutPanic (7.81s)
+=== RUN   TestPriorityAndAPI
+--- PASS: TestPriorityAndAPI (9.00s)
+FAIL
+FAIL	github.com/ohanyere/job-runner	553.380s
+FAIL

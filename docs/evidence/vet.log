@@ -1,0 +1,1 @@
+go vet -tags integration ./... exited 0

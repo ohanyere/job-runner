@@ -1,0 +1,6 @@
+=== RUN   TestHeartbeatDrain
+    integration_test.go:451: {1 test [123 125] queued 0 2026-12-24 01:55:01.973284 -0800 PST 1 5 <nil> <nil> 2 0xc0004206d0 2026-12-24 01:54:56.898257 -0800 PST 2026-12-24 01:55:01.973284 -0800 PST}
+--- FAIL: TestHeartbeatDrain (23.69s)
+FAIL
+FAIL	github.com/ohanyere/job-runner	23.753s
+FAIL

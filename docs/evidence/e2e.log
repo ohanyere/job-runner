@@ -1,0 +1,41 @@
+bash fixture.sh e2e
+=== RUN   TestConcurrent
+    integration_test.go:151: succeeded=510 queue_lag_seconds=0.710946
+    integration_test.go:160: workers=5 successes=1000 calls=1000 peak=5 elapsed=1.22563645s
+--- PASS: TestConcurrent (1.32s)
+=== RUN   TestKill
+    integration_test.go:204: child SIGKILL, replacement succeeded generation=2 attempts=1
+--- PASS: TestKill (1.67s)
+=== RUN   TestTicks
+    integration_test.go:234: 3 schedulers, 10 minutes plus duplicate tick, ticks=10 jobs=10
+--- PASS: TestTicks (0.21s)
+=== RUN   TestRetries
+    integration_test.go:265: 1 50.468ms
+    integration_test.go:265: 2 170.055ms
+--- PASS: TestRetries (0.35s)
+=== RUN   TestIdempotency
+--- PASS: TestIdempotency (0.19s)
+=== RUN   TestRestart
+    integration_test.go:358: Postgres stopped mid-handler and restarted, 250/250 succeeded
+--- PASS: TestRestart (25.55s)
+=== RUN   TestPaused
+    integration_test.go:431: expired and stale writes affected zero rows, generation 2 succeeded
+--- PASS: TestPaused (0.81s)
+=== RUN   TestHeartbeatDrain
+--- PASS: TestHeartbeatDrain (1.24s)
+=== RUN   TestTimeoutPanic
+--- PASS: TestTimeoutPanic (0.41s)
+=== RUN   TestPriorityAndAPI
+--- PASS: TestPriorityAndAPI (0.18s)
+=== RUN   TestConfig
+--- PASS: TestConfig (0.00s)
+=== RUN   TestBackoff
+--- PASS: TestBackoff (0.00s)
+=== RUN   TestCron
+--- PASS: TestCron (0.00s)
+=== RUN   TestSecretLogs
+--- PASS: TestSecretLogs (0.00s)
+=== RUN   TestCallback
+--- PASS: TestCallback (0.01s)
+PASS
+ok  	github.com/ohanyere/job-runner	33.015s

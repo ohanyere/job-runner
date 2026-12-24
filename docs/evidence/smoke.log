@@ -1,0 +1,10 @@
+go build -o job-runner .
+bash fixture.sh smoke
+{"time":"2026-12-24T00:52:29.389345125-08:00","level":"INFO","msg":"listening","component":"server","addr":"127.0.0.1:18080"}
+{"time":"2026-12-24T00:52:46.046417976-08:00","level":"INFO","msg":"request","component":"api","request_id":"LPT6RNDJXJICDVAYYIRBOOH67Q","route":"GET /readyz"}
+{"time":"2026-12-24T00:52:47.7214122-08:00","level":"INFO","msg":"request","component":"api","request_id":"LF7RLUWLTVAYAOHVYOSOSHT7QP","route":"GET /metrics"}
+jobrunner_jobs{status="dead"} 0
+jobrunner_jobs{status="failed"} 0
+jobrunner_jobs{status="queued"} 0
+jobrunner_jobs{status="running"} 0
+jobrunner_jobs{status="succeeded"} 0

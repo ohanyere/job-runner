@@ -1,0 +1,23 @@
+name: CI
+on: [push, pull_request]
+permissions:
+  contents: read
+env:
+  GOMAXPROCS: "2"
+  GOFLAGS: -p=2
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-go@v6
+        with:
+          go-version: stable
+      - run: test -z "$(gofmt -l *.go)" && make build test
+      - run: go vet -tags integration ./...
+      - uses: golangci/golangci-lint-action@v10.0.0
+        with:
+          version: v2.16.0
+          args: --build-tags integration
+      - run: docker pull postgres:16 && make smoke e2e
+      - run: go run golang.org/x/vuln/cmd/govulncheck@latest ./...

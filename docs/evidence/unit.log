@@ -1,0 +1,13 @@
+go test -race -parallel=1 -count=1 -v ./...
+=== RUN   TestConfig
+--- PASS: TestConfig (0.00s)
+=== RUN   TestBackoff
+--- PASS: TestBackoff (0.00s)
+=== RUN   TestCron
+--- PASS: TestCron (0.00s)
+=== RUN   TestSecretLogs
+--- PASS: TestSecretLogs (0.00s)
+=== RUN   TestCallback
+--- PASS: TestCallback (0.01s)
+PASS
+ok  	github.com/ohanyere/job-runner	1.112s
