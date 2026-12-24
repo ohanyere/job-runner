@@ -61,7 +61,7 @@ func parse(args []string, env func(string) string) (config, error) {
 	if c.url == "" {
 		return c, errors.New("DATABASE_URL required")
 	}
-	if c.addr == "" || c.concurrency < 1 || c.concurrency > 1000 || c.lease < 30*time.Millisecond || c.timeout <= 0 || c.drain <= 0 || c.base < time.Millisecond || c.cap < c.base || !(c.api || c.workers || c.scheduler) {
+	if c.addr == "" || c.concurrency < 1 || c.concurrency > 1000 || c.lease < 30*time.Millisecond || c.timeout <= 0 || c.drain <= 0 || c.base < time.Millisecond || c.cap < c.base || (!c.api && !c.workers && !c.scheduler) {
 		return c, errors.New("invalid address, component selection, concurrency or timing")
 	}
 	return c, nil

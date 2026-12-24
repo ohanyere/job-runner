@@ -47,9 +47,9 @@ func callback(ctx context.Context, j Job) error {
 	if err != nil {
 		return err
 	}
-	defer resp.Body.Close()
+	closeErr := resp.Body.Close()
 	if resp.StatusCode/100 != 2 {
 		return errors.New("callback rejected")
 	}
-	return nil
+	return closeErr
 }

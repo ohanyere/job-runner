@@ -6,6 +6,7 @@ import (
 	"bytes"
 	"context"
 	"crypto/rand"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -182,7 +183,7 @@ func TestKill(t *testing.T) {
 	}
 	w := fixture(t)
 	j := submit(t, w)
-	cmd := exec.CommandContext(t.Context(), os.Args[0], "-test.run=^TestKill$")
+	cmd := exec.CommandContext(t.Context(), "/proc/self/exe", "-test.run=^TestKill$")
 	cmd.Env = append(os.Environ(), "KILL_CHILD_SCHEMA="+w.owner)
 	pipe, err := cmd.StdoutPipe()
 	check(t, err)
@@ -339,15 +340,19 @@ func TestRestart(t *testing.T) {
 	start(t, w, 5)
 	<-entered
 	id := os.Getenv("FIXTURE_ID")
-	if len(id) != 64 {
+	if _, err := hex.DecodeString(id); err != nil || len(id) != 64 {
 		t.Fatal("missing disposable container")
 	}
 	docker := func(action string) {
+		if action != "start" && action != "stop" {
+			t.Fatal("unexpected fixture operation")
+		}
+		cmd := exec.CommandContext(t.Context(), "docker")
 		args := []string{action, id}
 		if os.Getenv("FIXTURE_TMPFS") == "1" {
 			args = []string{"exec", "-u", "postgres", id, "pg_ctl", "-D", "/var/lib/postgresql/data", "-w", "-l", "/tmp/server.log", action}
 		}
-		cmd := exec.CommandContext(t.Context(), "docker", args...)
+		cmd.Args = append(cmd.Args, args...)
 		check(t, cmd.Run())
 	}
 	docker("stop")

@@ -1,3 +1,4 @@
+// Command job-runner serves the queue API and runs workers and schedulers.
 package main
 
 import (
@@ -46,7 +47,7 @@ func (s Store) scrape(w http.ResponseWriter, r *http.Request) {
 	defer cancel()
 	counts, lag, err := s.snapshot(ctx)
 	if err != nil {
-		w.WriteHeader(503)
+		w.WriteHeader(http.StatusServiceUnavailable)
 		return
 	}
 	reg := prometheus.NewRegistry()
@@ -61,9 +62,9 @@ func (s Store) scrape(w http.ResponseWriter, r *http.Request) {
 func respond(w http.ResponseWriter, value any, err error) {
 	switch {
 	case errors.Is(err, pgx.ErrNoRows):
-		http.Error(w, "no matching job", 404)
+		http.Error(w, "no matching job", http.StatusNotFound)
 	case err != nil:
-		http.Error(w, "storage unavailable", 503)
+		http.Error(w, "storage unavailable", http.StatusServiceUnavailable)
 	default:
 		w.Header().Set("Content-Type", "application/json")
 		_ = json.NewEncoder(w).Encode(value)
@@ -76,22 +77,22 @@ func decode(w http.ResponseWriter, r *http.Request, v any) bool {
 }
 func (s Store) routes(kinds registry, api bool) http.Handler {
 	mux := http.NewServeMux()
-	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(200) })
+	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusOK) })
 	mux.HandleFunc("GET /readyz", func(w http.ResponseWriter, r *http.Request) {
 		ctx, cancel := context.WithTimeout(r.Context(), time.Second)
 		defer cancel()
 		if s.db.Ping(ctx) != nil {
-			w.WriteHeader(503)
+			w.WriteHeader(http.StatusServiceUnavailable)
 			return
 		}
-		w.WriteHeader(200)
+		w.WriteHeader(http.StatusOK)
 	})
 	mux.HandleFunc("GET /metrics", s.scrape)
 	if api {
 		mux.HandleFunc("POST /jobs", func(w http.ResponseWriter, r *http.Request) {
 			var in Submission
 			if !decode(w, r, &in) || kinds[in.Kind] == nil || in.MaxAttempts < 0 || in.Payload == nil {
-				http.Error(w, "invalid job", 400)
+				http.Error(w, "invalid job", http.StatusBadRequest)
 				return
 			}
 			j, err := s.enqueue(r.Context(), in, r.Header.Get("Idempotency-Key"))
@@ -101,7 +102,7 @@ func (s Store) routes(kinds registry, api bool) http.Handler {
 			mux.HandleFunc(path, func(w http.ResponseWriter, r *http.Request) {
 				id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
 				if err != nil || id < 1 {
-					http.Error(w, "invalid id", 400)
+					http.Error(w, "invalid id", http.StatusBadRequest)
 					return
 				}
 				j, err := fn(r.Context(), id)
@@ -120,12 +121,12 @@ func (s Store) routes(kinds registry, api bool) http.Handler {
 				Payload json.RawMessage `json:"payload"`
 			}
 			if !decode(w, r, &in) || kinds[in.Kind] == nil || in.Payload == nil {
-				http.Error(w, "invalid schedule", 400)
+				http.Error(w, "invalid schedule", http.StatusBadRequest)
 				return
 			}
 			t, err := next(in.Expr, time.Now())
 			if err != nil {
-				http.Error(w, "invalid cron", 400)
+				http.Error(w, "invalid cron", http.StatusBadRequest)
 				return
 			}
 			a, err := s.schedule(r.Context(), Schedule{Kind: in.Kind, Expr: in.Expr, Payload: in.Payload, Next: t}, r.Header.Get("Idempotency-Key"))

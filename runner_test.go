@@ -56,7 +56,7 @@ func TestSecretLogs(t *testing.T) {
 	old := slog.Default()
 	defer slog.SetDefault(old)
 	slog.SetDefault(slog.New(slog.NewJSONHandler(&logs, nil)))
-	const secret = "fixture-sensitive-value"
+	secret := "fixture-sensitive-" + t.Name()
 	r := registry{}
 	r.Register("boom", func(context.Context, Job) error { panic(secret) })
 	if r.invoke(t.Context(), Job{Kind: "boom"}) != "handler panic" {
